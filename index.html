@@ -59,7 +59,7 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .mgw{width:340px;max-width:calc(100vw - 28px);height:min(420px,55vh);background:#fff;border:1px solid #9ca3af;border-radius:10px;box-shadow:0 6px 24px #0003;display:flex;flex-direction:column;overflow:hidden}
 .mgh{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
 .mgl{flex:1;overflow:auto;padding:8px;display:grid;gap:8px;align-content:start}
-.mgm{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}.mgm.ok{background:#e8f7ec;border-color:#a7d9b5}
+.mgm{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}.mgm.ok{background:#e8f7ec;border-color:#a7d9b5}.mgm.ng{background:#fee2e2;border-color:#fca5a5}
 .mgn{margin:6px;min-height:48px;border-radius:6px;border:1px solid #dc2626;background:#fff;font-weight:700;cursor:pointer}
 @media(max-width:700px){.g2,.ng{grid-template-columns:1fr}.tm{font-size:2.6rem}}
 </style></head>
@@ -199,7 +199,7 @@ ${m.map((x,i)=>`<div class=card><div class=row style="flex-wrap:nowrap"><div sty
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.2</p></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.3</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -224,13 +224,14 @@ async function liveStart(){const id=uid()+uid();M={id,on:true,open:false,msgs:[]
  M.unsub=onSnapshot(collection(db,'live',id,'msgs'),s=>{if(!M)return;M.msgs=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at-b.at);MG()});
  M.hb=setInterval(()=>{if(M&&M.on)updateDoc(mdoc(),{at:Date.now()}).catch(()=>{})},30000);MG()}
 function liveStop(){if(!M)return;clearInterval(M.hb);M.unsub&&M.unsub();updateDoc(mdoc(),{online:false}).catch(()=>{});M=null;MG()}
+const mgs=(t,st)=>updateDoc(doc(db,'live',M.id,'msgs',t.dataset.id),{st});
 const markRead=ids=>ids.forEach(id=>{const m=M.msgs.find(x=>x.id==id);if(m&&m.st=='sent')updateDoc(doc(db,'live',M.id,'msgs',id),{st:'read'}).catch(()=>{})});
 function MG(){const el=$('#mg');if(!M||S.view!='prac'){el.innerHTML='';return}
  const un=M.msgs.filter(m=>m.st=='sent').length,dot=`<i class="dot ${M.on?'on':''}"></i>`;
- if(!M.open){el.innerHTML=`<div class=row style="flex-wrap:nowrap"><button class="btn s" data-act=mgon>${M.on?'受付停止':'受付再開'}</button><button class="mgp ${un?'blink':''}" data-act=mgo>${dot}Messenger${un?' <b>'+un+'</b>':''}</button></div>`;return}
+ if(!M.open){el.innerHTML=`<button class="mgp ${un?'blink':''}" data-act=mgo>${dot}Messenger${M.on?'':'（停止中）'}${un?' <b>'+un+'</b>':''}</button>`;return}
  const vis=M.msgs.filter(m=>M.shown.has(m.id)),nw=M.msgs.filter(m=>!M.shown.has(m.id)).length;
  el.innerHTML=`<div class=mgw><div class=mgh>${dot}<b>Messenger</b><span style="flex:1"></span><button class="btn s" data-act=mgon>${M.on?'受付停止':'受付再開'}</button><button class="btn s" data-act=mgc>最小化</button></div>
-<div class=mgl id=mgl>${vis.map(m=>`<div class="mgm ${m.st=='done'?'ok':''}"><div class=sub><b>${e(m.name)}</b>　${hh(m.at)}</div><div style="white-space:pre-wrap;margin:4px 0">${e(m.text)}</div>${m.st=='done'?'<div class=sub>☑ 対応済</div>':`<button class="btn s" data-act=mgd data-id=${m.id}>対応済にする</button>`}</div>`).join('')||'<p class=sub>メッセージはまだありません</p>'}</div>
+<div class=mgl id=mgl>${vis.map(m=>`<div class="mgm ${m.st=='done'?'ok':m.st=='ng'?'ng':''}"><div class=sub><b>${e(m.name)}</b>　${hh(m.at)}</div><div style="white-space:pre-wrap;margin:4px 0">${e(m.text)}</div>${m.st=='done'||m.st=='ng'?`<div class=row><b style="color:${m.st=='ng'?'#b91c1c':'#15803d'}">${m.st=='ng'?'✕ 対応できず':'☑ 対応済'}</b><button class="btn s" data-act=mgu data-id=${m.id}>取り消し</button></div>`:`<div class=row><button class="btn s" data-act=mgd data-id=${m.id}>対応済にする</button><button class="btn s" data-act=mgx data-id=${m.id} style="color:#b91c1c;border-color:#fca5a5">対応できず</button></div>`}</div>`).join('')||'<p class=sub>メッセージはまだありません</p>'}</div>
 ${nw?`<button class="mgn blink" data-act=mgnew>新規メッセージ ${nw}件</button>`:''}</div>`;
  const l=$('#mgl');l.scrollTop=l.scrollHeight}
 
@@ -259,7 +260,7 @@ const A={
  mgo:()=>{M.open=true;M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},mgc:()=>{M.open=false;MG()},
  mgnew:()=>{M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},
  async mgon(){M.on=!M.on;MG();await updateDoc(mdoc(),{online:M.on,at:Date.now()})},
- async mgd(t){await updateDoc(doc(db,'live',M.id,'msgs',t.dataset.id),{st:'done'})},
+ mgd:t=>mgs(t,'done'),mgx:t=>mgs(t,'ng'),mgu:t=>mgs(t,'read'),
  async del(t){if(confirm('この練習を削除しますか？'))await deleteDoc(doc(db,'rooms',S.rc,'plans',t.dataset.id))},
  addf:()=>{const m=S.room.menus[$('#ms').value];if(!m)return;const a=avg(m.n);S.d.flow.push({id:uid(),t:'m',n:m.n,s:m.s||'',min:a!=null?Math.round(a):'',memo:''});R()},
  async nm(){const n=$('#nmn').value.trim(),s=$('#nms').value.trim();if(!n)return toast('メニュー名を入れてください');const m=[...S.room.menus,{id:uid(),n,s}];S.room.menus=m;S.d.flow.push({id:uid(),t:'m',n,s,min:'',memo:''});R();await updateDoc(rref(),{menus:m})},
