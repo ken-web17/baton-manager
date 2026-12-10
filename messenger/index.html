@@ -25,9 +25,11 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .chat{display:flex;flex-direction:column;height:100dvh}
 .hd{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;align-items:center}
 .hd .bk{width:44px;height:44px;border:0;background:none;font-size:1.5rem}
+.hv{display:flex;align-items:center;gap:8px}.hv img,.hv .ph{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:grid;place-items:center;font-size:.85rem;font-weight:700}
 .hd .l2{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--sub)}
 #ml{flex:1;overflow:auto;background:#e5eaf0;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
 .b{align-self:flex-end;max-width:82%;padding:10px 12px 6px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;word-break:break-word}
+.b.n{background:#fee2e2;border:1px solid #fca5a5}.b.n .bt span:first-child{color:#b91c1c;font-weight:700}
 .b.s{background:#e5e7eb;border:1px dotted #6b7280}.b.r{background:#fff;border:1px solid #fff}.b.d{background:#dcfce7;border:1px solid #bbf7d0}
 .bt{display:flex;justify-content:space-between;gap:18px;font-size:.72rem;color:var(--sub);margin-top:4px}
 .in{background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end}
@@ -59,10 +61,10 @@ function R(){const a=$('#app');
 ${L.map(l=>`<button class=lv data-a=en data-id=${l.id}><b>${e(l.title)}</b><div class=r>${av(l)}<span>${e(l.host)}</span>${WIFI}</div><div class=sub>${e(l.start||'--:--')}〜${e(l.end||'--:--')}</div></button>`).join('')||'<p class=sub style="padding:20px 0">いま入室できるフローはありません。指揮者が開始すると、ここに表示されます。</p>'}
 <button class=btn data-a=bk0>名前に戻る</button></div>`}
  else{a.innerHTML=`<div class=chat><div class=hd><button class=bk data-a=bk1>←</button><div style="flex:1;min-width:0"><div id=hn style="font-weight:700"></div><div class=l2 id=hl></div></div></div><div id=ml></div>
-<div class=in><textarea id=tx rows=1 placeholder="指揮者へメッセージ"></textarea><button class="btn p" data-a=sd>送信</button></div></div>`;hd();ml()}}
-function hd(){const l=S.live;if(!l||!$('#hn'))return;$('#hn').textContent=l.host;$('#hl').innerHTML=`<span>オンライン</span>${WIFI}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(l.title)}</span>`}
+<div class=in><textarea id=tx rows=1 placeholder="指揮者へメッセージ"></textarea><button class="btn p" data-a=sd aria-label="送信" style="width:56px;padding:0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></div></div>`;hd();ml()}}
+function hd(){const l=S.live;if(!l||!$('#hn'))return;$('#hn').innerHTML=`<span class=hv>${av(l)}<span>${e(l.host)}</span></span>`;$('#hl').innerHTML=`<span>オンライン</span>${WIFI}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(l.title)}</span>`}
 function ml(){const m=$('#ml');if(!m)return;const bot=m.scrollHeight-m.scrollTop-m.clientHeight<80;
- m.innerHTML=S.msgs.map(x=>`<div class="b ${x.st=='done'?'d':x.st=='read'?'r':'s'}">${e(x.text)}<div class=bt><span>${x.st=='done'?'☑ 対応済':x.st=='read'?'既読':'送信済み'}</span><span>${hh(x.at)}</span></div></div>`).join('');
+ m.innerHTML=S.msgs.map(x=>`<div class="b ${x.st=='done'?'d':x.st=='ng'?'n':x.st=='read'?'r':'s'}">${e(x.text)}<div class=bt><span>${x.st=='done'?'☑ 対応済':x.st=='ng'?'✕ 対応できず':x.st=='read'?'既読':'送信済み'}</span><span>${hh(x.at)}</span></div></div>`).join('');
  if(bot)m.scrollTop=m.scrollHeight}
 function unsub(){uD&&uD();uM&&uM();uD=uM=null}
 function off(){unsub();S.step='name';S.note='オフラインになりました';R()}
