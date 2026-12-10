@@ -2,14 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Baton Manager</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#d1d5db;--acc:#0f6cbd;--blue:#2563eb;--abs:#64748b;--org:#e8590c;--grn:#16a34a;font-size:calc(16px*var(--fs,1))}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 18px;height:57px}
-.lg{display:flex;align-items:center;gap:10px;font-family:"Shippori Mincho","Yu Mincho",serif;font-weight:800;font-size:1.35rem;letter-spacing:.01em}
+.lg{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;font-size:1.65rem;letter-spacing:.01em}
 .lg svg{flex:none}
 .av{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#e5e7eb;font-weight:700;padding:0;overflow:hidden;cursor:pointer}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -37,7 +37,7 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .back{width:54px;height:54px;border-radius:8px;border:1px solid #c4cad1;background:#fff;font-size:1.5rem;flex:none}
 .it{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px;background:#fff}
 .vbs{display:flex;gap:3px;padding:0 3px;background:#f1f5f9;flex:none}
-.vb{width:11px;position:relative;background:#dbe2ea}.vb i{position:absolute;top:0;left:0;right:0;background:var(--blue)}.vb.abs i{background:var(--abs)}
+.vb{width:11px;position:relative;background:#dbe2ea}.vb i{position:absolute;top:0;left:0;right:0;background:var(--grn)}.vb.abs i{background:var(--blue)}
 .bd{flex:1;padding:12px 16px}
 .it.done{opacity:.7}.it.done .bd{padding:8px 16px}
 .it.wait .bd{padding:10px 16px}
@@ -52,6 +52,15 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .auth{max-width:400px;margin:0 auto;padding:48px 18px;display:grid;gap:6px}
 .ld{padding:40px;text-align:center;color:var(--sub)}
 .dim{opacity:.5}
+#mg{position:fixed;right:14px;bottom:14px;z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mgp{height:48px;padding:0 16px;border-radius:24px;border:1px solid #c4cad1;background:#fff;font-weight:700;box-shadow:0 2px 8px #0002;display:flex;gap:8px;align-items:center;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:#9ca3af}.dot.on{background:var(--grn)}
+.blink{animation:bl 1s infinite;border-color:#dc2626;color:#b91c1c}@keyframes bl{50%{background:#fee2e2;box-shadow:0 0 0 6px #dc262633}}
+.mgw{width:340px;max-width:calc(100vw - 28px);height:min(420px,55vh);background:#fff;border:1px solid #9ca3af;border-radius:10px;box-shadow:0 6px 24px #0003;display:flex;flex-direction:column;overflow:hidden}
+.mgh{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.mgl{flex:1;overflow:auto;padding:8px;display:grid;gap:8px;align-content:start}
+.mgm{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}.mgm.ok{background:#e8f7ec;border-color:#a7d9b5}
+.mgn{margin:6px;min-height:48px;border-radius:6px;border:1px solid #dc2626;background:#fff;font-weight:700;cursor:pointer}
 @media(max-width:700px){.g2,.ng{grid-template-columns:1fr}.tm{font-size:2.6rem}}
 </style></head>
 <body><div id="app"></div>
@@ -60,9 +69,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-ap
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,onSnapshot,arrayUnion}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/* ▼ Firebaseコンソールで取得した設定に置き換える ▼ */
-const cfg={apiKey:"AIzaSyC8NmDm6L9XgE8Cfa33DZeFz5Pcc9qpOpI",authDomain:"baton-manager.firebaseapp.com",projectId:"baton-manager",appId:"1:686127204881:web:3c5b5c5109388249023fb0"};
-/* ▲ ここまで ▲ */
+import{cfg}from"./firebase-config.js";
 
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
@@ -79,9 +86,9 @@ const tolr=()=>+(S.room?.tol??30);
 const dl=s=>Math.abs(s)<=tolr()?'ほぼ定刻':fj(s)+(s>0?'遅れ':'巻き');
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
 const ERR={'auth/invalid-credential':'メールかパスワードが違います','auth/email-already-in-use':'このメールは登録済みです','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-email':'メールの形式が正しくありません'};
-const LG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f2937"/><circle cx="13" cy="10" r="3.6" fill="#fff"/><path d="M6.5 27c0-6.5 2.8-10 6.5-10s6.5 3.5 6.5 10z" fill="#fff"/><path d="M18 18.5l5.5-6.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M23.5 12l3.5-5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-const logo=z=>`<span class=lg><span style="width:${z}px;height:${z}px;display:inline-block">${LG}</span>Baton Manager</span>`;
-{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(LG);document.head.appendChild(l)}
+const ICO=(f,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="${f}" stroke="${c}" stroke-width="2"/><path d="M9 23.5L23 8" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.3" cy="24.2" r="2.4" fill="${c}"/></svg>`;
+const logo=z=>`<span class=lg><span style="width:${z}px;height:${z}px;display:inline-block">${ICO('none','#1f2937')}</span>Baton Manager</span>`;
+{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(ICO('#1f2937','#fff'));document.head.appendChild(l)}
 
 let S={user:undefined,me:null,rc:'',room:null,plans:[],logs:[],view:'home',am:'in',ana:{mode:'m',sel:''},d:null,sd:false},P=null,un=[],unMe=null;
 document.documentElement.style.setProperty('--fs',localStorage.getItem('fs')||1);
@@ -126,7 +133,7 @@ V.edit=()=>{const d=S.d,menus=S.room?.menus||[];return`<main>
 <div class="card sum" id=sum></div>
 <div class=card><div class=g2><div><label>タイトル</label><input data-k=title value="${e(d.title)}"></div><div><label>サブタイトル</label><input data-k=sub value="${e(d.sub)}"></div>
 <div><label>開始時間</label><input type=time data-k=start value="${d.start}"></div><div><label>終了時間</label><input type=time data-k=end value="${d.end}"></div></div>
-<label>メモ</label><textarea data-k=memo>${e(d.memo)}</textarea></div>
+<label>メモ</label><textarea data-k=memo>${e(d.memo)}</textarea><label>Messenger（奏者からの提案を受け付ける）</label><button class="btn ${d.msg?'p':''}" data-act=tmsg style="width:100%">${d.msg?'オン：開始と同時に受付開始':'オフ'}</button></div>
 <h2 style="margin:6px 0 10px;font-size:1.1rem">練習フロー</h2>
 ${d.flow.map((f,i)=>`<div class=card>${f.t=='n'?`<label>メモ行</label><textarea data-i=${i} data-f=memo>${e(f.memo)}</textarea>`:
 `<div class=row style="flex-wrap:nowrap"><div style="flex:1"><div style="font-size:1.3rem;font-weight:700">${e(f.n)}</div><div class=sub>${e(f.s||'')}</div></div><div class=row style="flex:none;flex-wrap:nowrap"><input data-i=${i} data-f=min type=number inputmode=numeric min=0 value="${f.min||''}" placeholder="0" style="width:96px;font-size:1.2rem"> 分</div></div>
@@ -166,13 +173,13 @@ function tick(){if(S.view!='prac'||!P)return;const n=Date.now();$('#clk')&&($('#
  $('#b1').style.width=Math.max(0,Math.min(100,(n-B)/((E-B)||1)*100))+'%';
  document.querySelectorAll('.abs').forEach(b=>{const s=+b.dataset.s,x=+b.dataset.e;b.firstChild.style.height=Math.max(0,Math.min(100,(n-s)/((x-s)||1)*100))+'%'});
  const it=P.items[P.i];if(P.t0&&it&&$('#itm')){const a=(n-P.it0)/1000,pl=it.min*60,rm=pl-a;$('#itm').className='tm'+(rm<0?' o':'');$('#itm').innerHTML=(rm<0?'-':'')+fm(Math.abs(rm))+` <small>/ ${it.min}分</small>`;
-  $('#vbf').style.height=Math.min(100,a/(pl||1)*100)+'%';$('#vbf').style.background=rm<0?'var(--org)':'var(--blue)';$('#itr').textContent='経過 '+fm(a)}}
+  $('#vbf').style.height=Math.min(100,a/(pl||1)*100)+'%';$('#vbf').style.background=rm<0?'var(--org)':'var(--grn)';$('#itr').textContent='経過 '+fm(a)}}
 setInterval(tick,250);
 function adv(){const now=Date.now(),it=P.items[P.i],sl=slots();it.act=(now-P.it0)/1000;it.cum=Math.round((now-sl[P.i].e)/1000);
  let n=P.i+1;while(P.items[n]&&P.items[n].st=='note')n++;
  if(n>=P.items.length){P.i=-1;modal(`<h2>お疲れさまでした</h2><p>全メニューが終わりました。</p><button class="btn p big" data-act=fin1>記録して終了</button><button class=btn data-act=fin0>記録せず終了</button>`)}
  else{P.i=n;P.items[n].st='doing';P.it0=Date.now()}R()}
-async function fin(save){if(save){const now=Date.now();P.items.forEach(x=>{if(x.st=='doing'){x.act=(now-P.it0)/1000;x.st='done'}});
+async function fin(save){liveStop();if(save){const now=Date.now();P.items.forEach(x=>{if(x.st=='doing'){x.act=(now-P.it0)/1000;x.st='done'}});
  const items=P.items.filter(x=>x.st=='done'||x.st=='skip').map(x=>({n:x.n,s:x.s,plan:x.min*60,act:Math.round(x.act),st:x.st,memo:x.memo,pm:x.pm}));
  try{await addDoc(collection(db,'rooms',S.rc,'logs'),{title:P.p.title,sub:P.p.sub||'',start:P.p.start||'',end:P.p.end||'',pmemo:P.p.memo||'',date:today(),at:now,planId:P.p.id,items});toast('記録を保存しました')}catch(x){return toast('保存に失敗しました')}}
  P=null;S.view='home';closeM();R()}
@@ -192,7 +199,7 @@ ${m.map((x,i)=>`<div class=card><div class=row style="flex-wrap:nowrap"><div sty
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.2</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -207,7 +214,25 @@ function R(){const a=$('#app');document.body.classList.remove('sb');
  if(S.rc&&!S.room&&S.view!='me')return a.innerHTML=top()+'<p class=ld>ルームを読み込み中…</p>';
  const sn=['home','ana','set'].includes(S.view);document.body.classList.toggle('sb',sn);
  a.innerHTML=(S.view=='prac'?'':top())+V[S.view]()+(sn?nav():'');
- if(S.view=='edit')upd();if(S.view=='prac')tick()}
+ if(S.view=='edit')upd();if(S.view=='prac')tick();MG()}
+
+/* ---------- Messenger（指揮者側） ---------- */
+document.body.insertAdjacentHTML('beforeend','<div id=mg></div>');
+let M=null;const mdoc=()=>doc(db,'live',M.id);
+async function liveStart(){const id=uid()+uid();M={id,on:true,open:false,msgs:[],shown:new Set()};
+ try{await setDoc(doc(db,'live',id),{title:P.p.title,sub:P.p.sub||'',host:S.me.name,photo:S.me.photo||'',hostUid:S.user.uid,start:P.p.start||'',end:P.p.end||'',online:true,at:Date.now()})}catch(x){M=null;return toast('Messengerを開始できませんでした')}
+ M.unsub=onSnapshot(collection(db,'live',id,'msgs'),s=>{if(!M)return;M.msgs=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at-b.at);MG()});
+ M.hb=setInterval(()=>{if(M&&M.on)updateDoc(mdoc(),{at:Date.now()}).catch(()=>{})},30000);MG()}
+function liveStop(){if(!M)return;clearInterval(M.hb);M.unsub&&M.unsub();updateDoc(mdoc(),{online:false}).catch(()=>{});M=null;MG()}
+const markRead=ids=>ids.forEach(id=>{const m=M.msgs.find(x=>x.id==id);if(m&&m.st=='sent')updateDoc(doc(db,'live',M.id,'msgs',id),{st:'read'}).catch(()=>{})});
+function MG(){const el=$('#mg');if(!M||S.view!='prac'){el.innerHTML='';return}
+ const un=M.msgs.filter(m=>m.st=='sent').length,dot=`<i class="dot ${M.on?'on':''}"></i>`;
+ if(!M.open){el.innerHTML=`<div class=row style="flex-wrap:nowrap"><button class="btn s" data-act=mgon>${M.on?'受付停止':'受付再開'}</button><button class="mgp ${un?'blink':''}" data-act=mgo>${dot}Messenger${un?' <b>'+un+'</b>':''}</button></div>`;return}
+ const vis=M.msgs.filter(m=>M.shown.has(m.id)),nw=M.msgs.filter(m=>!M.shown.has(m.id)).length;
+ el.innerHTML=`<div class=mgw><div class=mgh>${dot}<b>Messenger</b><span style="flex:1"></span><button class="btn s" data-act=mgon>${M.on?'受付停止':'受付再開'}</button><button class="btn s" data-act=mgc>最小化</button></div>
+<div class=mgl id=mgl>${vis.map(m=>`<div class="mgm ${m.st=='done'?'ok':''}"><div class=sub><b>${e(m.name)}</b>　${hh(m.at)}</div><div style="white-space:pre-wrap;margin:4px 0">${e(m.text)}</div>${m.st=='done'?'<div class=sub>☑ 対応済</div>':`<button class="btn s" data-act=mgd data-id=${m.id}>対応済にする</button>`}</div>`).join('')||'<p class=sub>メッセージはまだありません</p>'}</div>
+${nw?`<button class="mgn blink" data-act=mgnew>新規メッセージ ${nw}件</button>`:''}</div>`;
+ const l=$('#mgl');l.scrollTop=l.scrollHeight}
 
 /* ---------- 操作 ---------- */
 const pic=f=>new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);r(c.toDataURL('image/jpeg',.8))};im.src=URL.createObjectURL(f)});
@@ -225,11 +250,16 @@ const A={
  async join(){const c=$('#jc').value.trim().toUpperCase();if(!c)return;try{const s=await getDoc(doc(db,'rooms',c));if(!s.exists())return toast('そのコードのルームがありません');
   await updateDoc(doc(db,'rooms',c),{members:arrayUnion(S.user.uid)});await joinRoom(c,s.data().name);S.view='home'}catch(x){toast('参加できませんでした')}},
  async sw(t){await updateDoc(uref(),{room:t.dataset.c});S.view='home'},
- new:()=>newD({title:today(),sub:'',start:'',end:'',memo:'',flow:[]}),
+ new:()=>newD({title:today(),sub:'',start:'',end:'',memo:'',flow:[],msg:false}),
  edit:t=>newD(JSON.parse(JSON.stringify(S.plans.find(p=>p.id==t.dataset.id)))),
  cpy:t=>{const{id,at,...d}=JSON.parse(JSON.stringify(S.plans.find(p=>p.id==t.dataset.id)));d.flow.forEach(f=>f.id=uid());newD(d)},
  cpl:t=>{const l=S.logs.find(x=>x.id==t.dataset.id);newD({title:today(),sub:l.sub||'',start:l.start||'',end:l.end||'',memo:l.pmemo||'',flow:l.items.map(x=>({id:uid(),t:'m',n:x.n,s:x.s||'',min:Math.round(x.plan/60),memo:x.memo||''}))})},
  tgd:()=>{S.sd=!S.sd;R()},vw:t=>{S.ana={mode:'d',sel:t.dataset.id};S.view='ana';R()},
+ tmsg:()=>{S.d.msg=!S.d.msg;R()},
+ mgo:()=>{M.open=true;M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},mgc:()=>{M.open=false;MG()},
+ mgnew:()=>{M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},
+ async mgon(){M.on=!M.on;MG();await updateDoc(mdoc(),{online:M.on,at:Date.now()})},
+ async mgd(t){await updateDoc(doc(db,'live',M.id,'msgs',t.dataset.id),{st:'done'})},
  async del(t){if(confirm('この練習を削除しますか？'))await deleteDoc(doc(db,'rooms',S.rc,'plans',t.dataset.id))},
  addf:()=>{const m=S.room.menus[$('#ms').value];if(!m)return;const a=avg(m.n);S.d.flow.push({id:uid(),t:'m',n:m.n,s:m.s||'',min:a!=null?Math.round(a):'',memo:''});R()},
  async nm(){const n=$('#nmn').value.trim(),s=$('#nms').value.trim();if(!n)return toast('メニュー名を入れてください');const m=[...S.room.menus,{id:uid(),n,s}];S.room.menus=m;S.d.flow.push({id:uid(),t:'m',n,s,min:'',memo:''});R();await updateDoc(rref(),{menus:m})},
@@ -241,7 +271,7 @@ const A={
  async save(){const d=S.d;if(!d.title.trim())d.title=today();const{id,...r}=d;r.at=r.at||Date.now();
   try{await setDoc(id?doc(db,'rooms',S.rc,'plans',id):doc(collection(db,'rooms',S.rc,'plans')),r);toast('保存しました');S.view='home';S.d=null;R()}catch(x){toast('保存に失敗しました')}},
  open:t=>{const p=S.plans.find(x=>x.id==t.dataset.id);P={p,items:p.flow.map(f=>({n:f.n||'',s:f.s||'',min:f.t=='n'?0:+f.min||0,memo:f.memo||'',st:f.t=='n'?'note':'wait',act:0,cum:0,pm:''})),i:-1,t0:0,it0:0};S.view='prac';R()},
- start:()=>{const k=P.items.findIndex(x=>x.st=='wait');if(k<0)return;P.t0=P.it0=Date.now();P.i=k;P.items[k].st='doing';R()},
+ start:()=>{const k=P.items.findIndex(x=>x.st=='wait');if(k<0)return;P.t0=P.it0=Date.now();P.i=k;P.items[k].st='doing';if(P.p.msg)liveStart();R()},
  cmp:()=>{P.items[P.i].st='done';adv()},skp:()=>{P.items[P.i].st='skip';adv()},
  jmp:t=>{const j=+t.dataset.k,[x]=P.items.splice(j,1);P.items.splice(P.i+1,0,x);P.items[P.i].st='done';adv()},
  leave:()=>{if(!P.t0){P=null;S.view='home';return R()}modal(`<h2>練習を終了しますか？</h2><button class="btn p big" data-act=fin1>記録して終了</button><button class="btn d" data-act=fin0>記録せず終了</button><button class=btn data-act=close>続ける</button>`)},
