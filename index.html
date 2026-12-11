@@ -63,6 +63,7 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .mgn{margin:6px;min-height:48px;border-radius:6px;border:1px solid #dc2626;background:#fff;font-weight:700;cursor:pointer}
 .ib{width:48px;height:48px;flex:none;border:1px solid #c4cad1;border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .ib.s{width:40px;height:40px}.ib.d{color:#c0262d}.ib:active{filter:brightness(.92)}
+.ins{height:34px;border:1px dashed #aab3bc;border-radius:6px;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:4px;font-size:.82rem;cursor:pointer}.ins:active{background:#e5e7eb}
 .ud{display:flex;flex-direction:column;gap:4px;flex:none}.ud .ib{width:40px;height:34px}.ib:disabled{opacity:.3}
 .gr{width:36px;height:44px;display:grid;place-items:center;color:#9ca3af;touch-action:none;user-select:none;cursor:grab;flex:none}
 .drag{box-shadow:0 6px 18px #0003;border-color:var(--acc)!important;background:#eff6ff!important}
@@ -146,10 +147,13 @@ ${pl.map(p=>`<div class="card pr"><div style="flex:1;min-width:0"><b class=ti st
 <button class=btn data-act=tgd style="width:100%;margin-top:10px">完了した練習（${S.logs.length}）　${ic('chev',16)}</button>
 ${S.sd?S.logs.map(l=>`<div class="card pr" style="margin-top:10px"><div style="flex:1;min-width:0"><b class=ti>${e(l.title)}</b><div class=sub>${e(l.date)}　${l.items.filter(x=>x.st=='done').length}項目</div></div><button class=ib data-act=vw data-id=${l.id}>${ic('list',20)}</button><button class=ib data-act=cpl data-id=${l.id}>${ic('copy',20)}</button></div>`).join(''):''}</main>`};
 
-const pkV=()=>{const k=S.pk,ms=S.room?.menus||[];return`<div class=pk><div class=pkh><button class=ib data-act=pkx>${ic('x')}</button><b style="flex:1">メニューを選択</b><button class="btn p" data-act=pkadd ${k.sel.length?'':'disabled'}>追加${k.sel.length?'（'+k.sel.length+'）':''}</button></div>
-<div class=pkl><button class=pkr data-act=pknw>${ic('plus',20)}<b style="flex:1">新しいメニューを作る</b></button>
+const pkRows=()=>{const k=S.pk,q=(k.q||'').trim().toLowerCase(),ms=(S.room?.menus||[]).filter(m=>!q||(m.n+' '+(m.s||'')).toLowerCase().includes(q));
+ return ms.map(m=>{const n=k.sel.indexOf(m.id);return`<button class="pkr ${n>=0?'on':''}" data-act=pkt data-id=${m.id}><span style="flex:1;min-width:0"><b class=ti>${e(m.n)}</b><span class="sub ti">${e(m.s||'')}</span></span><span class=num>${n>=0?n+1:''}</span></button>`}).join('')||`<p class=sub style="padding:10px 4px">該当するメニューがありません。${q?`<button class=btn data-act=pknq style="margin-left:6px">「${e(k.q.trim())}」を新規作成</button>`:''}</p>`};
+const pkV=()=>{const k=S.pk;return`<div class=pk><div class=pkh><button class=ib data-act=pkx>${ic('x')}</button><b style="flex:1">メニューを選択</b><button class="btn p" data-act=pkadd ${k.sel.length?'':'disabled'}>追加${k.sel.length?'（'+k.sel.length+'）':''}</button></div>
+<div class=pkl><input data-pk=q placeholder="メニューを検索" value="${e(k.q||'')}" autocomplete=off><button class=pkr data-act=pknw>${ic('plus',20)}<b style="flex:1">新しいメニューを作る</b></button>
 ${k.nw?`<div class=card style="margin:0"><input data-pk=nn placeholder="メニュー名" value="${e(k.nn)}" style="font-weight:700;margin-bottom:8px"><input data-pk=ns placeholder="サブタイトル" value="${e(k.ns)}"><button class="btn p" data-act=pkmk style="margin-top:10px;width:100%">登録して選択</button></div>`:''}
-${ms.map(m=>{const n=k.sel.indexOf(m.id);return`<button class="pkr ${n>=0?'on':''}" data-act=pkt data-id=${m.id}><span style="flex:1;min-width:0"><b class=ti>${e(m.n)}</b><span class="sub ti">${e(m.s||'')}</span></span><span class=num>${n>=0?n+1:''}</span></button>`}).join('')}</div></div>`};
+<div id=pkc style="display:grid;gap:8px">${pkRows()}</div></div></div>`};
+const insRow=a=>`<div class=row style="flex-wrap:nowrap;gap:6px;margin:-4px 0 10px"><button class=ins style="flex:1" data-act=pko data-at=${a}>${ic('plus',16)}ここにメニューを追加</button><button class=ins style="width:92px" data-act=addn data-at=${a}>${ic('note',16)}メモ</button></div>`;
 V.edit=()=>{const d=S.d;return`<main>
 <div class="card sum" id=sum></div>
 <div class=card><div class=g2><div><label>タイトル</label><input data-k=title value="${e(d.title)}"></div><div><label>サブタイトル</label><input data-k=sub value="${e(d.sub)}"></div></div>
@@ -159,7 +163,7 @@ V.edit=()=>{const d=S.d;return`<main>
 <div id=fl>${d.flow.map((f,i)=>`<div class="card fi" data-i=${i} style="padding:10px 12px">${f.t=='n'?`<div class=row style="flex-wrap:nowrap;align-items:flex-start"><div class=ud><button class="ib s" data-act=up data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=dn data-i=${i} ${i==d.flow.length-1?'disabled':''}>${ic('down',16)}</button></div><textarea data-i=${i} data-f=memo placeholder="メモ" style="flex:1;min-height:60px">${e(f.memo)}</textarea><button class="ib d" data-act=rm data-i=${i}>${ic('trash',20)}</button></div>`:
 `<div class=row style="flex-wrap:nowrap"><div class=ud><button class="ib s" data-act=up data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=dn data-i=${i} ${i==d.flow.length-1?'disabled':''}>${ic('down',16)}</button></div><div style="flex:1;min-width:0"><b class=ti style="font-size:1.1rem">${e(f.n)}</b><span class="sub ti">${e(f.s||'')}</span>${avg(f.n)!=null?`<button class=chip data-act=ap data-i=${i}>平均 ${avg(f.n)}分</button>`:''}</div>
 <input data-i=${i} data-f=min type=number step=0.5 inputmode=decimal min=0 value="${f.min||''}" placeholder="0" style="width:84px;font-size:1.15rem"><span>分</span><button class="ib d" data-act=rm data-i=${i}>${ic('trash',20)}</button></div>
-<input data-i=${i} data-f=memo placeholder="メモ" value="${e(f.memo)}" style="margin-top:8px;min-height:44px">`}</div>`).join('')}</div>
+<input data-i=${i} data-f=memo placeholder="メモ" value="${e(f.memo)}" style="margin-top:8px;min-height:44px">`}</div>${insRow(i+1)}`).join('')}</div>
 <button class="btn big" data-act=pko style="width:100%;margin-bottom:12px;display:flex;gap:8px;justify-content:center;align-items:center">${ic('plus')}メニューを追加</button>
 <div class=row><button class="btn p big" style="flex:2" data-act=save>保存して戻る</button><button class="btn big" style="flex:1" data-act=go data-v=home>キャンセル</button></div>${S.pk?pkV():''}</main>`};
 function upd(){const d=S.d,t=sumMin(d.flow),a=dur(d.start,d.end);$('#sum')&&($('#sum').innerHTML=`<div class=row style="gap:22px"><div>使える時間 <b>${a}分</b></div><div>入力済み <b>${t}分</b></div>
@@ -168,7 +172,7 @@ function upd(){const d=S.d,t=sumMin(d.flow),a=dur(d.start,d.end);$('#sum')&&($('
 
 /* 絶対的に定められた時間 */
 const cur=()=>$('#cur')?.scrollIntoView({block:'center',behavior:'smooth'});
-const mid=()=>new Date().setHours(0,0,0,0);
+const mid=()=>{const d=P&&P.p&&P.p.date?P.p.date.split('-'):null;return d?new Date(+d[0],d[1]-1,+d[2]).getTime():new Date().setHours(0,0,0,0)};
 const totS=()=>P.items.reduce((a,x)=>a+x.min*60,0);
 const base=()=>{const a=tmn(P.p.start);return a!=null?mid()+a*60000:(P.t0||Date.now())};
 const endA=()=>{const a=tmn(P.p.start),b=tmn(P.p.end);return a==null||b==null?base()+totS()*1000:mid()+(b<=a?b+1440:b)*60000};
@@ -215,12 +219,12 @@ V.ana=()=>{const A=S.ana;let h=`<main><div class=seg><button data-act=amode data
 
 V.set=()=>{const r=S.room||{},m=r.menus||[];return`<main><h2 style="margin-bottom:10px;font-size:1.1rem">練習メニュー</h2>
 <div id=ml>${m.map((x,i)=>`<div class="card mi" data-i=${i} style="padding:8px 12px"><div class=row style="flex-wrap:nowrap"><div class=ud><button class="ib s" data-act=mup data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=mdn data-i=${i} ${i==m.length-1?'disabled':''}>${ic('down',16)}</button></div><div style="flex:1;min-width:0"><b class=ti>${e(x.n)}</b><span class="sub ti">${e(x.s||'')}</span></div><button class=ib data-act=mex data-id=${x.id}>${ic('edit',20)}</button><button class="ib d" data-act=dm data-i=${i}>${ic('trash',20)}</button></div>
-${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="${e(x.n)}" placeholder="メニュー名" style="font-weight:700;margin-bottom:6px"><input data-mi=${i} data-f=s value="${e(x.s||'')}" placeholder="サブタイトル"></div>`:''}</div>`).join('')}</div>
+${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="${e(x.n)}" placeholder="メニュー名" style="font-weight:700;margin-bottom:6px"><input data-mi=${i} data-f=s value="${e(x.s||'')}" placeholder="サブタイトル"></div>`:''}</div><button class=ins style="width:100%;margin:-4px 0 10px" data-act=am2 data-at=${i+1}>${ic('plus',16)}この下にメニューを追加</button>`).join('')}</div>
 <button class="btn p big" data-act=am2 style="width:100%;margin-bottom:22px;display:flex;gap:8px;justify-content:center;align-items:center">${ic('plus')}メニューを追加</button>
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.5</p></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.7</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -291,12 +295,12 @@ const A={
  dn:t=>{const i=+t.dataset.i,f=S.d.flow;if(i<f.length-1){[f[i+1],f[i]]=[f[i],f[i+1]];R()}},
  async mup(t){const i=+t.dataset.i,m=[...S.room.menus];if(i>0){[m[i-1],m[i]]=[m[i],m[i-1]];S.room.menus=m;R();await updateDoc(rref(),{menus:m})}},
  async mdn(t){const i=+t.dataset.i,m=[...S.room.menus];if(i<m.length-1){[m[i+1],m[i]]=[m[i],m[i+1]];S.room.menus=m;R();await updateDoc(rref(),{menus:m})}},
- addn:()=>{S.d.flow.push({id:uid(),t:'n',n:'',s:'',min:0,memo:''});R()},
- pko:()=>{S.pk={ctx:S.view,sel:[],nw:false,nn:'',ns:''};R()},pkx:()=>{S.pk=null;R()},pknw:()=>{S.pk.nw=!S.pk.nw;R()},
+ addn:t=>{const at=t&&t.dataset.at!=null?+t.dataset.at:S.d.flow.length;S.d.flow.splice(at,0,{id:uid(),t:'n',n:'',s:'',min:0,memo:''});R()},
+ pko:t=>{S.pk={ctx:S.view,at:t&&t.dataset.at!=null?+t.dataset.at:null,q:'',sel:[],nw:false,nn:'',ns:''};R()},pknq:()=>{S.pk.nw=true;S.pk.nn=S.pk.q.trim();R()},pkx:()=>{S.pk=null;R()},pknw:()=>{S.pk.nw=!S.pk.nw;R()},
  pkt:t=>{const q=S.pk.sel,i=q.indexOf(t.dataset.id);i>=0?q.splice(i,1):q.push(t.dataset.id);R()},
  async pkmk(){const k=S.pk,n=k.nn.trim();if(!n)return toast('メニュー名を入れてください');const id=uid(),m=[...S.room.menus,{id,n,s:k.ns.trim()}];S.room.menus=m;k.sel.push(id);k.nw=false;k.nn=k.ns='';R();await updateDoc(rref(),{menus:m})},
  pkadd:()=>{const k=S.pk,ms=S.room.menus,its=k.sel.map(id=>ms.find(m=>m.id==id)).filter(Boolean),h=m=>{const a=avg(m.n);return a!=null?Math.round(a*2)/2:null};
-  if(k.ctx=='edit')its.forEach(m=>S.d.flow.push({id:uid(),t:'m',n:m.n,s:m.s||'',min:h(m)??'',memo:''}));
+  if(k.ctx=='edit'){const at=k.at??S.d.flow.length;S.d.flow.splice(at,0,...its.map(m=>({id:uid(),t:'m',n:m.n,s:m.s||'',min:h(m)??'',memo:''})))}
   else{const at=P.t0&&P.i>=0?P.i+1:P.items.length;P.items.splice(at,0,...its.map(m=>({n:m.n,s:m.s||'',min:h(m)??5,memo:'',st:'wait',act:0,cum:0,pm:''})))}
   S.pk=null;R()},
  pe:t=>{const k=+t.dataset.k,it=P.items[k];modal(`<h2>${e(it.n)}</h2><div><label>サブタイトル</label><input id=pes value="${e(it.s)}"><label>時間（分）</label><input id=pet type=number step=0.5 inputmode=decimal value="${it.min}"><label>メモ</label><textarea id=pem>${e(it.memo)}</textarea></div>
@@ -317,12 +321,12 @@ const A={
  async ex(t){const l=S.logs.find(x=>x.id==t.dataset.l),it=l.items.map(x=>({...x}));it[t.dataset.j].ex=!it[t.dataset.j].ex;await updateDoc(lref(l.id),{items:it})},
  async exall(t){const l=S.logs.find(x=>x.id==t.dataset.id),ae=l.items.filter(x=>x.st=='done').every(x=>x.ex);await updateDoc(lref(l.id),{items:l.items.map(x=>({...x,ex:x.st=='done'?!ae:!!x.ex}))})},
  async dlog(t){if(confirm('この記録を削除しますか？元に戻せません。'))await deleteDoc(lref(t.dataset.id))},
- async am2(){const id=uid();S.open=id;await updateDoc(rref(),{menus:[...S.room.menus,{id,n:'新しいメニュー',s:''}]})},
+ async am2(t){const id=uid(),m=[...S.room.menus],at=t&&t.dataset.at!=null?+t.dataset.at:m.length;m.splice(at,0,{id,n:'新しいメニュー',s:''});S.open=id;S.room.menus=m;R();setTimeout(()=>document.querySelector(`[data-mi="${at}"][data-f=n]`)?.select(),50);await updateDoc(rref(),{menus:m})},
  async dm(t){if(confirm('このメニューを削除しますか？')){const m=[...S.room.menus];m.splice(t.dataset.i,1);await updateDoc(rref(),{menus:m})}}
 };
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
 document.addEventListener('input',ev=>{const t=ev.target;
- if(t.dataset.pk)S.pk[t.dataset.pk]=t.value;
+ if(t.dataset.pk){S.pk[t.dataset.pk]=t.value;if(t.dataset.pk=='q')$('#pkc').innerHTML=pkRows()}
  else if(t.dataset.k){S.d[t.dataset.k]=t.value;upd()}
  else if(t.dataset.f&&t.dataset.i!=null){const f=S.d.flow[t.dataset.i];f[t.dataset.f]=t.dataset.f=='min'?(t.value===''?'':+t.value):t.value;upd()}
  else if('pm' in t.dataset&&P)P.items[P.i].pm=t.value});
