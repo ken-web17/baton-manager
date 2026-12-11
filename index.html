@@ -69,6 +69,7 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .drag{box-shadow:0 6px 18px #0003;border-color:var(--acc)!important;background:#eff6ff!important}
 .ti{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip{border:1px solid var(--line);background:#f3f4f6;border-radius:20px;padding:2px 10px;font-size:.78rem;margin-top:4px;cursor:pointer}
+.iv{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto}
 .pk{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto;padding-bottom:40px}
 .pkh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px;z-index:1}
 .pkl{max-width:720px;margin:0 auto;padding:14px;display:grid;gap:8px}
@@ -225,7 +226,7 @@ ${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.9</p></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.10</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -257,9 +258,8 @@ async function shareImg(){const d=S.d,W=1080,M=32,K=2,F='"Noto Sans JP","Hiragin
   g.fillStyle='#6b7280';g.font='400 20px '+F;const mt=r.min+'分　'+r.tm;g.fillText(mt,x,t+16+28);
   r.l.forEach((l,i)=>g.fillText(l,x0,t+16+36+22+i*30));t+=r.h+12});
  g.fillStyle='#9ca3af';g.textAlign='right';g.font='italic 700 26px "Cormorant Garamond",Georgia,serif';g.fillText('Baton Manager',W-M,H-26);
- cv.toBlob(async b=>{const fn=(d.title||'baton').replace(/[\\/:*?"<>|]/g,'_')+'.png',f=new File([b],fn,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:d.title});return}catch(x){if(x.name=='AbortError')return}}
-  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('画像を保存しました')},'image/png')}
+ const u=cv.toDataURL('image/png');document.getElementById('iv')?.remove();
+ document.body.insertAdjacentHTML('beforeend',`<div class=iv id=iv><div class=pkh><button class=ib data-act=imgx>${ic('x')}</button><span style="flex:1;font-weight:700">画像を長押し（Windowsは右クリック）で保存</span></div><div style="padding:14px"><img src="${u}" alt="" style="display:block;width:100%;max-width:640px;margin:0 auto;border-radius:6px;box-shadow:0 2px 12px #0003"></div></div>`)}
 function R(){const a=$('#app');document.body.classList.remove('sb');
  if(S.user===undefined)return a.innerHTML='<p class=ld>読み込み中…</p>';
  if(!S.user)return a.innerHTML=V.auth();
@@ -335,7 +335,7 @@ const A={
   else{const at=P.t0&&P.i>=0?P.i+1:P.items.length;P.items.splice(at,0,...its.map(m=>({n:m.n,s:m.s||'',min:h(m)??5,memo:'',st:'wait',act:0,cum:0,pm:''})))}
   S.pk=null;R()},
  bk:t=>{const k=+t.dataset.k,[x]=P.items.splice(k,1);P.i--;x.st='wait';x.act=0;x.cum=0;P.items.splice(P.i+1,0,x);P.items[P.i].st='done';adv()},
- share:()=>shareImg(),
+ share:()=>shareImg(),imgx:()=>document.getElementById('iv')?.remove(),
  pe:t=>{const k=+t.dataset.k,it=P.items[k];modal(`<h2>${e(it.n)}</h2><div><label>サブタイトル</label><input id=pes value="${e(it.s)}"><label>時間（分）</label><input id=pet type=number step=0.5 inputmode=decimal value="${it.min}"><label>メモ</label><textarea id=pem>${e(it.memo)}</textarea></div>
 <div class=row><button class="btn p" style="flex:1" data-act=pesv data-k=${k}>保存</button>${it.st=='wait'?`<button class="btn d ib" data-act=pedl data-k=${k}>${ic('trash',20)}</button>`:''}<button class="btn" data-act=close>閉じる</button></div>`)},
  pesv:t=>{const it=P.items[+t.dataset.k];it.s=$('#pes').value;it.min=Math.max(0,parseFloat($('#pet').value)||0);it.memo=$('#pem').value;closeM();R()},
