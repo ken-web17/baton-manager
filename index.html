@@ -63,6 +63,7 @@ textarea{min-height:80px}label{display:block;font-size:.8rem;color:var(--sub);fo
 .mgn{margin:6px;min-height:48px;border-radius:6px;border:1px solid #dc2626;background:#fff;font-weight:700;cursor:pointer}
 .ib{width:48px;height:48px;flex:none;border:1px solid #c4cad1;border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .ib.s{width:40px;height:40px}.ib.d{color:#c0262d}.ib:active{filter:brightness(.92)}
+.ud{display:flex;flex-direction:column;gap:4px;flex:none}.ud .ib{width:40px;height:34px}.ib:disabled{opacity:.3}
 .gr{width:36px;height:44px;display:grid;place-items:center;color:#9ca3af;touch-action:none;user-select:none;cursor:grab;flex:none}
 .drag{box-shadow:0 6px 18px #0003;border-color:var(--acc)!important;background:#eff6ff!important}
 .ti{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -96,7 +97,7 @@ const tmn=v=>{if(!v)return null;const[a,b]=v.split(':');return a*60+ +b};
 const dur=(a,b)=>{a=tmn(a);b=tmn(b);if(a==null||b==null)return 0;let d=b-a;if(d<0)d+=1440;return d};
 const today=()=>{const d=new Date();return d.getFullYear()+'/'+p2(d.getMonth()+1)+'/'+p2(d.getDate())};
 const hh=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
-const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g>',chev:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',min:'<path d="M5 12h14"/>',pause:'<path d="M8 5v14M16 5v14"/>',loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',note:'<path d="M5 4h14v12l-5 4H5z"/><path d="M14 20v-4h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',skip:'<path d="M5 5l9 7-9 7zM18 5v14"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'};
+const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g>',chev:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',min:'<path d="M5 12h14"/>',pause:'<path d="M8 5v14M16 5v14"/>',loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',note:'<path d="M5 4h14v12l-5 4H5z"/><path d="M14 20v-4h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',skip:'<path d="M5 5l9 7-9 7zM18 5v14"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'};
 const ic=(n,z=22)=>`<svg viewBox="0 0 24 24" width=${z} height=${z} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${IC[n]}</svg>`;
 const tolr=()=>+(S.room?.tol??30);
 const dl=s=>Math.abs(s)<=tolr()?'ほぼ定刻':fj(s)+(s>0?'遅れ':'巻き');
@@ -155,8 +156,8 @@ V.edit=()=>{const d=S.d;return`<main>
 <div class=g3><div><label>日付（任意）</label><input type=date data-k=date value="${d.date||''}"></div><div><label>開始時間</label><input type=time data-k=start value="${d.start}"></div><div><label>終了時間</label><input type=time data-k=end value="${d.end}"></div></div>
 <label>メモ</label><textarea data-k=memo>${e(d.memo)}</textarea><label>Messenger（奏者からの提案を受け付ける）</label><button class="btn ${d.msg?'p':''}" data-act=tmsg style="width:100%">${d.msg?'オン：開始と同時に受付開始':'オフ'}</button></div>
 <div class=row style="justify-content:space-between;margin:6px 0 10px"><h2 style="font-size:1.1rem">練習フロー</h2><div class=row><button class=ib data-act=addn title="メモ行を追加">${ic('note',20)}</button><button class="btn p" data-act=pko style="min-height:48px;display:flex;gap:6px;align-items:center">${ic('plus',18)}追加</button></div></div>
-<div id=fl>${d.flow.map((f,i)=>`<div class="card fi" data-i=${i} style="padding:10px 12px">${f.t=='n'?`<div class=row style="flex-wrap:nowrap;align-items:flex-start"><span class=gr>${ic('grip')}</span><textarea data-i=${i} data-f=memo placeholder="メモ" style="flex:1;min-height:60px">${e(f.memo)}</textarea><button class="ib d" data-act=rm data-i=${i}>${ic('trash',20)}</button></div>`:
-`<div class=row style="flex-wrap:nowrap"><span class=gr>${ic('grip')}</span><div style="flex:1;min-width:0"><b class=ti style="font-size:1.1rem">${e(f.n)}</b><span class="sub ti">${e(f.s||'')}</span>${avg(f.n)!=null?`<button class=chip data-act=ap data-i=${i}>平均 ${avg(f.n)}分</button>`:''}</div>
+<div id=fl>${d.flow.map((f,i)=>`<div class="card fi" data-i=${i} style="padding:10px 12px">${f.t=='n'?`<div class=row style="flex-wrap:nowrap;align-items:flex-start"><div class=ud><button class="ib s" data-act=up data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=dn data-i=${i} ${i==d.flow.length-1?'disabled':''}>${ic('down',16)}</button></div><textarea data-i=${i} data-f=memo placeholder="メモ" style="flex:1;min-height:60px">${e(f.memo)}</textarea><button class="ib d" data-act=rm data-i=${i}>${ic('trash',20)}</button></div>`:
+`<div class=row style="flex-wrap:nowrap"><div class=ud><button class="ib s" data-act=up data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=dn data-i=${i} ${i==d.flow.length-1?'disabled':''}>${ic('down',16)}</button></div><div style="flex:1;min-width:0"><b class=ti style="font-size:1.1rem">${e(f.n)}</b><span class="sub ti">${e(f.s||'')}</span>${avg(f.n)!=null?`<button class=chip data-act=ap data-i=${i}>平均 ${avg(f.n)}分</button>`:''}</div>
 <input data-i=${i} data-f=min type=number step=0.5 inputmode=decimal min=0 value="${f.min||''}" placeholder="0" style="width:84px;font-size:1.15rem"><span>分</span><button class="ib d" data-act=rm data-i=${i}>${ic('trash',20)}</button></div>
 <input data-i=${i} data-f=memo placeholder="メモ" value="${e(f.memo)}" style="margin-top:8px;min-height:44px">`}</div>`).join('')}</div>
 <button class="btn big" data-act=pko style="width:100%;margin-bottom:12px;display:flex;gap:8px;justify-content:center;align-items:center">${ic('plus')}メニューを追加</button>
@@ -213,25 +214,19 @@ V.ana=()=>{const A=S.ana;let h=`<main><div class=seg><button data-act=amode data
  return h+'</main>'};
 
 V.set=()=>{const r=S.room||{},m=r.menus||[];return`<main><h2 style="margin-bottom:10px;font-size:1.1rem">練習メニュー</h2>
-<div id=ml>${m.map((x,i)=>`<div class="card mi" data-i=${i} style="padding:8px 12px"><div class=row style="flex-wrap:nowrap"><span class=gr>${ic('grip')}</span><div style="flex:1;min-width:0"><b class=ti>${e(x.n)}</b><span class="sub ti">${e(x.s||'')}</span></div><button class=ib data-act=mex data-id=${x.id}>${ic('edit',20)}</button><button class="ib d" data-act=dm data-i=${i}>${ic('trash',20)}</button></div>
+<div id=ml>${m.map((x,i)=>`<div class="card mi" data-i=${i} style="padding:8px 12px"><div class=row style="flex-wrap:nowrap"><div class=ud><button class="ib s" data-act=mup data-i=${i} ${i==0?'disabled':''}>${ic('up',16)}</button><button class="ib s" data-act=mdn data-i=${i} ${i==m.length-1?'disabled':''}>${ic('down',16)}</button></div><div style="flex:1;min-width:0"><b class=ti>${e(x.n)}</b><span class="sub ti">${e(x.s||'')}</span></div><button class=ib data-act=mex data-id=${x.id}>${ic('edit',20)}</button><button class="ib d" data-act=dm data-i=${i}>${ic('trash',20)}</button></div>
 ${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="${e(x.n)}" placeholder="メニュー名" style="font-weight:700;margin-bottom:6px"><input data-mi=${i} data-f=s value="${e(x.s||'')}" placeholder="サブタイトル"></div>`:''}</div>`).join('')}</div>
 <button class="btn p big" data-act=am2 style="width:100%;margin-bottom:22px;display:flex;gap:8px;justify-content:center;align-items:center">${ic('plus')}メニューを追加</button>
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.4</p></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.5</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
 <h2 style="margin:6px 0 10px;font-size:1.1rem">ルーム</h2>${(S.me.rooms||[]).map(r=>`<button class="btn ${r.c==S.rc?'p':''}" data-act=sw data-c=${r.c} style="width:100%;margin-bottom:8px;text-align:left">${e(r.n)}　<span style="opacity:.7">${r.c}</span></button>`).join('')}
 ${roomForms()}<div class=row><button class="btn big" style="flex:1" data-act=go data-v=home>戻る</button><button class="btn d big" data-act=out>ログアウト</button></div></main>`;
 
-function dnd(root,item,handle,done){root.addEventListener('pointerdown',ev=>{const h=ev.target.closest(handle);if(!h)return;const el=h.closest(item);ev.preventDefault();h.setPointerCapture(ev.pointerId);el.classList.add('drag');
- const mv=m=>{const y=m.clientY,sb=[...root.querySelectorAll(item)].filter(x=>x!==el),t=sb.find(x=>{const r=x.getBoundingClientRect();return y<r.top+r.height/2});
-  if(t){if(el.nextElementSibling!==t)t.before(el)}else{const l=sb[sb.length-1];if(l&&l.nextElementSibling!==el)l.after(el)}
-  if(y<90)scrollBy(0,-16);else if(y>innerHeight-90)scrollBy(0,16)};
- const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);el.classList.remove('drag');done([...root.querySelectorAll(item)].map(x=>+x.dataset.i))};
- h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})}
 function R(){const a=$('#app');document.body.classList.remove('sb');
  if(S.user===undefined)return a.innerHTML='<p class=ld>読み込み中…</p>';
  if(!S.user)return a.innerHTML=V.auth();
@@ -239,9 +234,10 @@ function R(){const a=$('#app');document.body.classList.remove('sb');
  if(!S.rc&&S.view!='me')S.view='me';
  if(S.rc&&!S.room&&S.view!='me')return a.innerHTML=top()+'<p class=ld>ルームを読み込み中…</p>';
  const sn=['home','ana','set'].includes(S.view);document.body.classList.toggle('sb',sn);
+ const ps=document.querySelector('.pk')?.scrollTop||0,sv=S._v==S.view?scrollY:0;S._v=S.view;
  a.innerHTML=(S.view=='prac'?'':top())+V[S.view]()+(sn?nav():'');
- if(S.view=='edit'){upd();$('#fl')&&dnd($('#fl'),'.fi','.gr',o=>{S.d.flow=o.map(i=>S.d.flow[i]);R()})}
- if(S.view=='set'&&$('#ml'))dnd($('#ml'),'.mi','.gr',async o=>{const m=o.map(i=>S.room.menus[i]);S.room.menus=m;R();await updateDoc(rref(),{menus:m})});
+ {const p=document.querySelector('.pk');if(p&&ps)p.scrollTop=ps;if(sv)scrollTo(0,sv)}
+ if(S.view=='edit')upd();
  if(S.view=='prac')tick();MG()}
 
 /* ---------- Messenger（指揮者側） ---------- */
@@ -291,6 +287,10 @@ const A={
  mgd:t=>mgs(t,'done'),mgx:t=>mgs(t,'ng'),mgu:t=>mgs(t,'read'),
  async del(t){if(confirm('この練習を削除しますか？'))await deleteDoc(doc(db,'rooms',S.rc,'plans',t.dataset.id))},
  rm:t=>{S.d.flow.splice(t.dataset.i,1);R()},
+ up:t=>{const i=+t.dataset.i,f=S.d.flow;if(i>0){[f[i-1],f[i]]=[f[i],f[i-1]];R()}},
+ dn:t=>{const i=+t.dataset.i,f=S.d.flow;if(i<f.length-1){[f[i+1],f[i]]=[f[i],f[i+1]];R()}},
+ async mup(t){const i=+t.dataset.i,m=[...S.room.menus];if(i>0){[m[i-1],m[i]]=[m[i],m[i-1]];S.room.menus=m;R();await updateDoc(rref(),{menus:m})}},
+ async mdn(t){const i=+t.dataset.i,m=[...S.room.menus];if(i<m.length-1){[m[i+1],m[i]]=[m[i],m[i+1]];S.room.menus=m;R();await updateDoc(rref(),{menus:m})}},
  addn:()=>{S.d.flow.push({id:uid(),t:'n',n:'',s:'',min:0,memo:''});R()},
  pko:()=>{S.pk={ctx:S.view,sel:[],nw:false,nn:'',ns:''};R()},pkx:()=>{S.pk=null;R()},pknw:()=>{S.pk.nw=!S.pk.nw;R()},
  pkt:t=>{const q=S.pk.sel,i=q.indexOf(t.dataset.id);i>=0?q.splice(i,1):q.push(t.dataset.id);R()},
