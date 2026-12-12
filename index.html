@@ -99,7 +99,7 @@ const tmn=v=>{if(!v)return null;const[a,b]=v.split(':');return a*60+ +b};
 const dur=(a,b)=>{a=tmn(a);b=tmn(b);if(a==null||b==null)return 0;let d=b-a;if(d<0)d+=1440;return d};
 const today=()=>{const d=new Date();return d.getFullYear()+'/'+p2(d.getMonth()+1)+'/'+p2(d.getDate())};
 const hh=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
-const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g>',chev:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',min:'<path d="M5 12h14"/>',pause:'<path d="M8 5v14M16 5v14"/>',loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',note:'<path d="M5 4h14v12l-5 4H5z"/><path d="M14 20v-4h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',skip:'<path d="M5 5l9 7-9 7zM18 5v14"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',share:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'};
+const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g>',chev:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',min:'<path d="M5 12h14"/>',pause:'<path d="M8 5v14M16 5v14"/>',loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',note:'<path d="M5 4h14v12l-5 4H5z"/><path d="M14 20v-4h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',skip:'<path d="M5 5l9 7-9 7zM18 5v14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',share:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'};
 const ic=(n,z=22)=>`<svg viewBox="0 0 24 24" width=${z} height=${z} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${IC[n]}</svg>`;
 const tolr=()=>+(S.room?.tol??30);
 const dl=s=>Math.abs(s)<=tolr()?'ほぼ定刻':fj(s)+(s>0?'遅れ':'巻き');
@@ -181,7 +181,7 @@ const endA=()=>{const a=tmn(P.p.start),b=tmn(P.p.end);return a==null||b==null?ba
 const slots=()=>{let c=base();return P.items.map(x=>{const s=c;c+=x.min*60000;return{s,e:c}})};
 
 V.prac=()=>{const tol=tolr(),B=base(),E=endA(),sl=slots(),tot=totS()||1,dn=P.items.filter(x=>x.st=='done'),dp=dn.reduce((a,x)=>a+x.min*60,0),last=dn[dn.length-1],lc=last&&last.cum>tol?'var(--org)':'var(--grn)';
- return`<div class=ph><div class=row><button class=back data-act=leave>${ic('back')}</button><h1 class=ti>${e(P.p.title)}</h1><button class="ib s" data-act=pko title="メニューを追加">${ic('plus',20)}</button><span class=clk id=clk></span></div>
+ return`<div class=ph><div class=row><button class=back data-act=leave>${ic('back')}</button><h1 class=ti>${e(P.p.title)}</h1><button class="ib s" data-act=undo title="元に戻す (Ctrl+Z)" ${P.und&&P.und.length?'':'disabled'}>${ic('undo',20)}</button><button class="ib s" data-act=redo title="やり直す (Ctrl+Y)" ${P.red&&P.red.length?'':'disabled'}>${ic('redo',20)}</button><button class="ib s" data-act=pko title="メニューを追加">${ic('plus',20)}</button><span class=clk id=clk></span></div>
 <div class=row style="justify-content:space-between;margin-top:8px"><span>練習残り <b id=rem style="font-size:1.5rem"></b> <span class=sub>${hh(B)}〜${hh(E)}</span></span><span>${last?`<b style="font-size:1.5rem;color:${lc}">累計 ${dl(last.cum)}</b>`:''}</span></div>
 <div class=bar><i id=b1 style="width:0;background:var(--blue)"></i></div><div class=bar style="margin-top:4px"><i style="width:${dp/tot*100}%;background:${lc}"></i></div></div>
 <main style="padding-top:14px">${!P.t0?`<button class="btn p big" data-act=start style="width:100%;margin-bottom:14px;min-height:92px;font-size:1.5rem">練習スタート</button>`:''}
@@ -202,6 +202,12 @@ function tick(){if(S.view!='prac'||!P)return;{const c=$('#cur'),g=$('#goc');if(g
   $('#vbf').style.height=Math.min(100,a/(pl||1)*100)+'%';$('#vbf').style.background=rm<0?'var(--org)':'var(--grn)';$('#itr').textContent='経過 '+fm(a)+(P.adj?'（停止中）':'')}
  if(P.adj&&$('#atm')){const r=P.adj.cap-(n-P.adj.t0)/1000;$('#atm').className='tm'+(r<0?' o':'');$('#atm').innerHTML=(r<0?'-':'')+fm(Math.abs(r))+` <small>/ ${fm(P.adj.cap)}</small>`}}
 setInterval(tick,250);
+const snap=()=>JSON.stringify({items:P.items,i:P.i,t0:P.t0,it0:P.it0,adj:P.adj,adjUsed:P.adjUsed,adjLog:P.adjLog,ts:Date.now()});
+function push(){(P.und=P.und||[]).push(snap());if(P.und.length>60)P.und.shift();P.red=[]}
+function load(j){const pm={};P.items.forEach(x=>pm[x.id]=x.pm);const o=JSON.parse(j);Object.assign(P,o);if((localStorage.getItem('um')||'rewind')=='rewind'){const d=Date.now()-o.ts;P.it0+=d;if(P.adj)P.adj.t0+=d}P.items.forEach(x=>{if(x.id in pm)x.pm=pm[x.id]})}
+function undo(){if(!P||!P.und||!P.und.length)return;P.red.push(snap());load(P.und.pop());closeM();R()}
+function redo(){if(!P||!P.red||!P.red.length)return;P.und.push(snap());load(P.red.pop());closeM();R()}
+document.addEventListener('keydown',ev=>{if(S.view!='prac'||!P||!(ev.ctrlKey||ev.metaKey)||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=ev.key.toLowerCase();if(k=='z'){ev.preventDefault();ev.shiftKey?redo():undo()}else if(k=='y'){ev.preventDefault();redo()}});
 function adjEnd(){const a=P.adj,n=Date.now(),sec=(n-a.t0)/1000;P.adjUsed+=sec;P.adjLog.push({n:P.items[a.k].n,sec:Math.round(sec),cap:Math.round(a.cap)});P.it0+=n-a.t0;P.adj=null}
 function leaveCur(){if(P.adj)adjEnd();const it=P.items[P.i];if(it&&it.st=='doing'){it.act=(Date.now()-P.it0)/1000;it.pre=it.act;it.st='skip'}}
 function resume(j){const x=P.items[j];x.st='doing';P.i=j;P.it0=Date.now()-(x.pre||0)*1000;x.pre=0;R();setTimeout(cur,60)}
@@ -228,7 +234,8 @@ ${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="
 <h2 style="margin-bottom:10px;font-size:1.1rem">その他の設定</h2><div class=card>
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.11</p></main>`};
+<label>元に戻す・やり直すときのタイマー（この端末のみ）</label><select id=um>${[['rewind','時間も押す前に戻す'],['keep','進んだ時間を含める']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('um')||'rewind')==v?'selected':''}>${l}</option>`).join('')}</select>
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.13</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -334,26 +341,27 @@ const A={
  async pkmk(){const k=S.pk,n=k.nn.trim();if(!n)return toast('メニュー名を入れてください');const id=uid(),m=[...S.room.menus,{id,n,s:k.ns.trim()}];S.room.menus=m;k.sel.push(id);k.nw=false;k.nn=k.ns='';R();await updateDoc(rref(),{menus:m})},
  pkadd:()=>{const k=S.pk,ms=S.room.menus,its=k.sel.map(id=>ms.concat(k.tmp||[]).find(m=>m.id==id)).filter(Boolean),h=m=>{const a=avg(m.n);return a!=null?Math.round(a*2)/2:null};
   if(k.ctx=='edit'){const at=k.at??S.d.flow.length;S.d.flow.splice(at,0,...its.map(m=>({id:uid(),t:'m',n:m.n,s:m.s||'',min:h(m)??'',memo:''})))}
-  else{const at=P.t0&&P.i>=0?P.i+1:P.items.length;P.items.splice(at,0,...its.map(m=>({n:m.n,s:m.s||'',min:h(m)??5,memo:'',st:'wait',act:0,cum:0,pm:''})))}
+  else{push();const at=P.t0&&P.i>=0?P.i+1:P.items.length;P.items.splice(at,0,...its.map(m=>({id:uid(),n:m.n,s:m.s||'',min:h(m)??5,memo:'',st:'wait',act:0,cum:0,pm:''})))}
   S.pk=null;R()},
- bk:t=>{leaveCur();resume(+t.dataset.k)},
+ bk:t=>{push();leaveCur();resume(+t.dataset.k)},
  adj:()=>{const n=Date.now(),sl=slots(),act=(n-P.it0)/1000,base=(+P.p.adjMin||0)*60,ahead=(sl[P.i].s+act*1000-(n-P.adjUsed*1000))/1000,cap=base-P.adjUsed+ahead;
   if(cap<=0)return toast('時間調整に使える時間がありません');
-  P.adj={t0:n,cap,k:P.i,info:`設定${fm(base)} − 使用済${fm(P.adjUsed)} ${ahead>=0?'＋ 巻き':'− 遅れ'}${fm(Math.abs(ahead))} ＝ ${fm(cap)}`};R()},
- adjend:()=>{adjEnd();R()},tadj:()=>{S.d.adj=!S.d.adj;if(S.d.adj&&S.d.adjMin==null)S.d.adjMin=5;R()},
+  push();P.adj={t0:n,cap,k:P.i,info:`設定${fm(base)} − 使用済${fm(P.adjUsed)} ${ahead>=0?'＋ 巻き':'− 遅れ'}${fm(Math.abs(ahead))} ＝ ${fm(cap)}`};R()},
+ adjend:()=>{push();adjEnd();R()},tadj:()=>{S.d.adj=!S.d.adj;if(S.d.adj&&S.d.adjMin==null)S.d.adjMin=5;R()},
  share:()=>shareImg(),imgx:()=>document.getElementById('iv')?.remove(),
  pe:t=>{const k=+t.dataset.k,it=P.items[k];modal(`<h2>${e(it.n)}</h2><div><label>サブタイトル</label><input id=pes value="${e(it.s)}"><label>時間（分）</label><input id=pet type=number step=0.5 inputmode=decimal value="${it.min}"><label>メモ</label><textarea id=pem>${e(it.memo)}</textarea></div>
 <div class=row><button class="btn p" style="flex:1" data-act=pesv data-k=${k}>保存</button>${it.st=='wait'?`<button class="btn d ib" data-act=pedl data-k=${k}>${ic('trash',20)}</button>`:''}<button class="btn" data-act=close>閉じる</button></div>`)},
- pesv:t=>{const it=P.items[+t.dataset.k];it.s=$('#pes').value;it.min=Math.max(0,parseFloat($('#pet').value)||0);it.memo=$('#pem').value;closeM();R()},
- pedl:t=>{const k=+t.dataset.k;P.items.splice(k,1);if(k<P.i)P.i--;closeM();R()},
+ pesv:t=>{push();const it=P.items[+t.dataset.k];it.s=$('#pes').value;it.min=Math.max(0,parseFloat($('#pet').value)||0);it.memo=$('#pem').value;closeM();R()},
+ pedl:t=>{push();const k=+t.dataset.k;P.items.splice(k,1);if(k<P.i)P.i--;closeM();R()},
  gocur:()=>cur(),mex:t=>{S.open=S.open==t.dataset.id?'':t.dataset.id;R()},
  ap:t=>{const f=S.d.flow[t.dataset.i];f.min=Math.round(avg(f.n));R()},
  async save(){const d=S.d;if(!d.title.trim())d.title=today();const{id,...r}=d;r.at=r.at||Date.now();
   try{await setDoc(id?doc(db,'rooms',S.rc,'plans',id):doc(collection(db,'rooms',S.rc,'plans')),r);toast('保存しました');S.view='home';S.d=null;R()}catch(x){toast('保存に失敗しました')}},
- open:t=>{const p=S.plans.find(x=>x.id==t.dataset.id);P={p,items:p.flow.map(f=>({n:f.n||'',s:f.s||'',min:f.t=='n'?0:+f.min||0,memo:f.memo||'',st:f.t=='n'?'note':'wait',act:0,cum:0,pm:''})),i:-1,t0:0,it0:0,adj:null,adjUsed:0,adjLog:[]};S.view='prac';R()},
+ open:t=>{const p=S.plans.find(x=>x.id==t.dataset.id);P={p,items:p.flow.map(f=>({id:uid(),n:f.n||'',s:f.s||'',min:f.t=='n'?0:+f.min||0,memo:f.memo||'',st:f.t=='n'?'note':'wait',act:0,cum:0,pm:''})),i:-1,t0:0,it0:0,adj:null,adjUsed:0,adjLog:[],und:[],red:[]};S.view='prac';R()},
  start:()=>{const k=P.items.findIndex(x=>x.st=='wait');if(k<0)return;P.t0=P.it0=Date.now();P.i=k;P.items[k].st='doing';if(P.p.msg)liveStart();R();setTimeout(cur,60)},
- cmp:()=>{if(P.adj)adjEnd();const now=Date.now(),sl=slots(),it=P.items[P.i];it.act=(now-P.it0)/1000;it.st='done';it.cum=Math.round((now-sl[P.i].e)/1000);nxt()},skp:()=>{leaveCur();nxt()},
- jmp:t=>{const j=+t.dataset.k;leaveCur();const[x]=P.items.splice(j,1);P.items.splice(P.i+1,0,x);resume(P.i+1)},
+ undo:()=>undo(),redo:()=>redo(),
+ cmp:()=>{push();if(P.adj)adjEnd();const now=Date.now(),sl=slots(),it=P.items[P.i];it.act=(now-P.it0)/1000;it.st='done';it.cum=Math.round((now-sl[P.i].e)/1000);nxt()},skp:()=>{push();leaveCur();nxt()},
+ jmp:t=>{push();const j=+t.dataset.k;leaveCur();const[x]=P.items.splice(j,1);P.items.splice(P.i+1,0,x);resume(P.i+1)},
  leave:()=>{if(!P.t0){P=null;S.view='home';return R()}modal(`<h2>練習を終了しますか？</h2><button class="btn p big" data-act=fin1>記録して終了</button><button class="btn d" data-act=fin0>記録せず終了</button><button class=btn data-act=close>続ける</button>`)},
  fin1:()=>fin(true),fin0:()=>fin(false),close:closeM,
  amode:t=>{S.ana={mode:t.dataset.m,sel:''};R()},asel:t=>{S.ana.sel=S.ana.sel==t.dataset.s?'':t.dataset.s;R()},
@@ -373,6 +381,7 @@ document.addEventListener('change',async ev=>{const t=ev.target;
  if(t.dataset.mi!=null){const m=[...S.room.menus],f=t.dataset.f;m[t.dataset.mi]={...m[t.dataset.mi],[f]:t.value};await updateDoc(rref(),{menus:m})}
  else if(t.id=='tol')await updateDoc(rref(),{tol:+t.value||0});
  else if(t.id=='rn'&&t.value.trim())await updateDoc(rref(),{name:t.value.trim()});
+ else if(t.id=='um')localStorage.setItem('um',t.value);
  else if(t.id=='fs'){localStorage.setItem('fs',t.value);document.documentElement.style.setProperty('--fs',t.value)}
  else if(t.id=='pf'&&t.files[0])await updateDoc(uref(),{photo:await pic(t.files[0])})});
 </script></body></html>
