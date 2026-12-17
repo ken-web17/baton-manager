@@ -2,6 +2,12 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Baton Manager Messenger</title>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#1f2937">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Messenger">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f4f6;--ink:#1f2937;--sub:#6b7280;--line:#d1d5db;--acc:#0f6cbd;--grn:#16a34a}
@@ -43,12 +49,18 @@ import{getFirestore,doc,collection,addDoc,onSnapshot,query,where}from"https://ww
 import{cfg}from"../firebase-config.js";
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,'0');
+let clockOffset=0;const now=()=>Date.now()+clockOffset;
+async function syncClock(){try{const t0=Date.now();const r=await fetch(location.href,{method:'HEAD',cache:'no-store'});const t1=Date.now(),hd=r.headers.get('date');if(hd){const st=new Date(hd).getTime();clockOffset=st+(t1-t0)/2-t1}}catch(x){}}
+syncClock();setInterval(syncClock,5*60000);
+function offBadge(){let b=document.getElementById('offb');if(!navigator.onLine){if(!b){b=document.createElement('div');b.id='offb';b.textContent='オフラインです';b.style.cssText='background:#b45309;color:#fff;text-align:center;font-weight:700;padding:6px;font-size:.85rem';document.body.insertBefore(b,document.body.firstChild)}}else if(b)b.remove()}
+addEventListener('online',offBadge);addEventListener('offline',offBadge);offBadge();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hh=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const ICO=(f,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="${f}" stroke="${c}" stroke-width="2"/><path d="M9 23.5L23 8" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.3" cy="24.2" r="2.4" fill="${c}"/></svg>`;
 const WIFI=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#16a34a"/></svg>`;
 {const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(ICO('#1f2937','#fff'));document.head.appendChild(l)}
-const ok=l=>l&&l.online&&Date.now()-l.at<90000;
+const ok=l=>l&&l.online&&now()-l.at<90000;
 let S={step:'name',name:localStorage.getItem('bm_name')||'',lives:[],live:null,msgs:[],note:''},U=null,uD=null,uM=null;
 signInAnonymously(auth).catch(()=>{S.note='接続できませんでした。時間をおいて開き直してください。';R()});
 onAuthStateChanged(auth,u=>{U=u;if(u)onSnapshot(query(collection(db,'live'),where('online','==',true)),s=>{S.lives=s.docs.map(d=>({...d.data(),id:d.id}));if(S.step=='pick')R()});R()});
@@ -76,7 +88,7 @@ const A={
   uD=onSnapshot(doc(db,'live',id),s=>{S.live=s.exists()?{...s.data(),id}:null;if(!ok(S.live))return off();hd()});
   uM=onSnapshot(query(collection(db,'live',id,'msgs'),where('pid','==',U.uid)),s=>{S.msgs=s.docs.map(d=>d.data()).sort((a,b)=>a.at-b.at);ml()})},
  async sd(){const t=$('#tx'),v=t.value.trim();if(!v||!S.live)return;t.value='';t.focus();
-  try{await addDoc(collection(db,'live',S.live.id,'msgs'),{pid:U.uid,name:S.name,text:v,st:'sent',at:Date.now()});const m=$('#ml');m.scrollTop=m.scrollHeight}catch(x){t.value=v;alert('送信できませんでした')}}
+  try{await addDoc(collection(db,'live',S.live.id,'msgs'),{pid:U.uid,name:S.name,text:v,st:'sent',at:now()});const m=$('#ml');m.scrollTop=m.scrollHeight}catch(x){t.value=v;alert('送信できませんでした')}}
 };
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
 R();
