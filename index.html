@@ -2,6 +2,12 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Baton Manager</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f2937">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baton Manager">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#d1d5db;--acc:#0f6cbd;--blue:#2563eb;--abs:#64748b;--org:#e8590c;--grn:#16a34a;font-size:calc(16px*var(--fs,1))}
@@ -90,6 +96,12 @@ import{cfg}from"./firebase-config.js";
 
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+let clockOffset=0;const now=()=>Date.now()+clockOffset;
+async function syncClock(){try{const t0=Date.now();const r=await fetch(location.href,{method:'HEAD',cache:'no-store'});const t1=Date.now(),hd=r.headers.get('date');if(hd){const st=new Date(hd).getTime();clockOffset=st+(t1-t0)/2-t1}}catch(x){}}
+syncClock();setInterval(syncClock,5*60000);
+function offBadge(){let b=document.getElementById('offb');if(!navigator.onLine){if(!b){b=document.createElement('div');b.id='offb';b.textContent='オフラインです（保存・同期はできません）';b.style.cssText='background:#b45309;color:#fff;text-align:center;font-weight:700;padding:6px;font-size:.85rem';document.body.insertBefore(b,document.body.firstChild)}}else if(b)b.remove()}
+addEventListener('online',offBadge);addEventListener('offline',offBadge);offBadge();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const fm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+p2(s%60)};
@@ -184,13 +196,13 @@ function upd(){const d=S.d,t=sumMin(d.flow)+(d.adj?(+d.adjMin||0):0),a=dur(d.sta
 const cur=()=>$('#cur')?.scrollIntoView({block:'center',behavior:'smooth'});
 const mid=()=>{const d=P&&P.p&&P.p.date?P.p.date.split('-'):null;return d?new Date(+d[0],d[1]-1,+d[2]).getTime():new Date().setHours(0,0,0,0)};
 const totS=()=>P.items.reduce((a,x)=>a+x.min*60,0)+(P.p.adj?(+P.p.adjMin||0)*60:0);
-const base=()=>{const a=tmn(P.p.start);return a!=null?mid()+a*60000:(P.t0||Date.now())};
+const base=()=>{const a=tmn(P.p.start);return a!=null?mid()+a*60000:(P.t0||now())};
 const endA=()=>{const a=tmn(P.p.start),b=tmn(P.p.end);return a==null||b==null?base()+totS()*1000:mid()+(b<=a?b+1440:b)*60000};
 const slots=()=>{let c=base();return P.items.map(x=>{const s=c;c+=x.min*60000;return{s,e:c}})};
 
 const insA=k=>`<button class=ins style="width:100%;margin:-4px 0 10px" data-act=pko data-at=${k+1}>${ic('plus',16)}この下に追加</button>`;
 function curDelay(){const sl=slots();if(P.adj)return Math.round((P.adj.t0-sl[P.adj.k].e)/1000);const dn=P.items.filter(x=>x.st=='done');return dn.length?dn[dn.length-1].cum:0}
-V.prac=()=>{const tol=tolr(),B=base(),E=endA(),sl=slots(),tot=totS()||1,dn=P.items.filter(x=>x.st=='done'),dp=dn.reduce((a,x)=>a+x.min*60,0)+P.adjUsed+(P.adj?(Date.now()-P.adj.t0)/1000:0),cd=curDelay(),lc=Math.abs(cd)<=tol?'var(--grn)':cd>0?'var(--org)':'var(--grn)';
+V.prac=()=>{const tol=tolr(),B=base(),E=endA(),sl=slots(),tot=totS()||1,dn=P.items.filter(x=>x.st=='done'),dp=dn.reduce((a,x)=>a+x.min*60,0)+P.adjUsed+(P.adj?(now()-P.adj.t0)/1000:0),cd=curDelay(),lc=Math.abs(cd)<=tol?'var(--grn)':cd>0?'var(--org)':'var(--grn)';
  return`<div class=ph><div class=row><button class=back data-act=leave>${ic('back')}</button><h1 class=ti>${e(P.p.title)}</h1><button class="ib s" data-act=undo title="元に戻す (Ctrl+Z)" ${P.und&&P.und.length?'':'disabled'}>${ic('undo',20)}</button><button class="ib s" data-act=redo title="やり直す (Ctrl+Y)" ${P.red&&P.red.length?'':'disabled'}>${ic('redo',20)}</button><button class="ib s" data-act=pko title="メニューを追加">${ic('plus',20)}</button><span class=clk id=clk></span></div>
 <div class=row style="justify-content:space-between;margin-top:8px"><span>練習残り <b id=rem style="font-size:1.5rem"></b> <span class=sub>${hh(B)}〜${hh(E)}</span></span><span>${P.t0?`<b style="font-size:1.5rem;color:${lc}">累計 ${dl(cd)}</b>`:''}</span></div>
 <div class=bar><i id=b1 style="width:0;background:var(--blue)"></i></div><div class=bar style="margin-top:4px"><i style="width:${Math.min(100,dp/tot*100)}%;background:${lc}"></i></div></div>
@@ -204,7 +216,7 @@ ${P.adj?`<div class=card style="margin:12px 0 0;border-color:var(--acc)"><div cl
 <div><label>メモ</label><div class=mm>${e(it.memo)}</div><label>練習メモ（分析用）</label><textarea data-pm>${e(it.pm)}</textarea></div></div></div></div>${insA(k)}`;
  return`<div class="it wait">${bars('')}<div class=bd><div class=row style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${e(it.n)}</b> <span class=sub>${it.min}分　${tm}</span><div class="sub ti">${e(it.s)}${it.memo?'　'+e(it.memo):''}</div></div>${P.t0?`<button class=btn data-act=jmp data-k=${k} style="display:flex;gap:6px;align-items:center;min-height:48px">${ic('skip',18)}ここへスキップ</button>`:''}<button class="ib s" data-act=pe data-k=${k}>${ic('edit',18)}</button></div></div></div>${insA(k)}`}).join('')}
 <button id=goc class="btn p" data-act=gocur style="display:none;position:fixed;left:14px;bottom:14px;z-index:14;gap:6px;align-items:center;box-shadow:0 2px 10px #0003">${ic('loc',20)}現在へ</button>${S.pk?pkV():''}</main>`};
-function tick(){if(S.view!='prac'||!P)return;{const c=$('#cur'),g=$('#goc');if(g){if(!c)g.style.display='none';else{const r=c.getBoundingClientRect();g.style.display=r.bottom<150||r.top>innerHeight-10?'flex':'none'}}}const n=Date.now();$('#clk')&&($('#clk').textContent=new Date().toLocaleTimeString('ja-JP',{hour12:false}));
+function tick(){if(S.view!='prac'||!P)return;{const c=$('#cur'),g=$('#goc');if(g){if(!c)g.style.display='none';else{const r=c.getBoundingClientRect();g.style.display=r.bottom<150||r.top>innerHeight-10?'flex':'none'}}}const n=now();$('#clk')&&($('#clk').textContent=new Date().toLocaleTimeString('ja-JP',{hour12:false}));
  const B=base(),E=endA(),r=(E-Math.max(n,B))/1000;$('#rem').textContent=r>=0?hms(r):'超過 '+hms(-r);$('#rem').style.color=r<0?'var(--org)':'';
  $('#b1').style.width=Math.max(0,Math.min(100,(n-B)/((E-B)||1)*100))+'%';
  document.querySelectorAll('.abs').forEach(b=>{const s=+b.dataset.s,x=+b.dataset.e;b.firstChild.style.height=Math.max(0,Math.min(100,(n-s)/((x-s)||1)*100))+'%'});
@@ -212,20 +224,20 @@ function tick(){if(S.view!='prac'||!P)return;{const c=$('#cur'),g=$('#goc');if(g
   $('#vbf').style.height=Math.min(100,a/(pl||1)*100)+'%';$('#vbf').style.background=rm<0?'var(--org)':'var(--grn)';$('#itr').textContent='経過 '+fm(a)+(P.adj?'（停止中）':'')}
  if(P.adj&&$('#atm')){const r=P.adj.cap-(n-P.adj.t0)/1000;$('#atm').className='tm'+(r<0?' o':'');$('#atm').innerHTML=(r<0?'-':'')+fm(Math.abs(r))+` <small>/ ${fm(P.adj.cap)}</small>`}}
 setInterval(tick,250);
-const snap=()=>JSON.stringify({items:P.items,i:P.i,t0:P.t0,it0:P.it0,adj:P.adj,adjUsed:P.adjUsed,adjLog:P.adjLog,ts:Date.now()});
+const snap=()=>JSON.stringify({items:P.items,i:P.i,t0:P.t0,it0:P.it0,adj:P.adj,adjUsed:P.adjUsed,adjLog:P.adjLog,ts:now()});
 function push(){(P.und=P.und||[]).push(snap());if(P.und.length>60)P.und.shift();P.red=[]}
-function load(j){const pm={};P.items.forEach(x=>pm[x.id]=x.pm);const o=JSON.parse(j);Object.assign(P,o);if((localStorage.getItem('um')||'rewind')=='rewind'){const d=Date.now()-o.ts;P.it0+=d;if(P.adj)P.adj.t0+=d}P.items.forEach(x=>{if(x.id in pm)x.pm=pm[x.id]})}
+function load(j){const pm={};P.items.forEach(x=>pm[x.id]=x.pm);const o=JSON.parse(j);Object.assign(P,o);if((localStorage.getItem('um')||'rewind')=='rewind'){const d=now()-o.ts;P.it0+=d;if(P.adj)P.adj.t0+=d}P.items.forEach(x=>{if(x.id in pm)x.pm=pm[x.id]})}
 function undo(){if(!P||!P.und||!P.und.length)return;P.red.push(snap());load(P.und.pop());closeM();R()}
 function redo(){if(!P||!P.red||!P.red.length)return;P.und.push(snap());load(P.red.pop());closeM();R()}
 document.addEventListener('keydown',ev=>{if(S.view!='prac'||!P||!(ev.ctrlKey||ev.metaKey)||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=ev.key.toLowerCase();if(k=='z'){ev.preventDefault();ev.shiftKey?redo():undo()}else if(k=='y'){ev.preventDefault();redo()}});
-function adjEnd(){const a=P.adj,n=Date.now(),sec=(n-a.t0)/1000;P.adjUsed+=sec;P.adjLog.push({n:P.items[a.k].n,sec:Math.round(sec),cap:Math.round(a.cap)});P.it0+=n-a.t0;P.adj=null}
-function leaveCur(){if(P.adj)adjEnd();const it=P.items[P.i];if(it&&it.st=='doing'){it.act=(Date.now()-P.it0)/1000;it.pre=it.act;it.st='skip'}}
-function resume(j){const x=P.items[j];x.st='doing';P.i=j;P.it0=Date.now()-(x.pre||0)*1000;x.pre=0;R();setTimeout(cur,60)}
+function adjEnd(){const a=P.adj,n=now(),sec=(n-a.t0)/1000;P.adjUsed+=sec;P.adjLog.push({n:P.items[a.k].n,sec:Math.round(sec),cap:Math.round(a.cap)});P.it0+=n-a.t0;P.adj=null}
+function leaveCur(){if(P.adj)adjEnd();const it=P.items[P.i];if(it&&it.st=='doing'){it.act=(now()-P.it0)/1000;it.pre=it.act;it.st='skip'}}
+function resume(j){const x=P.items[j];x.st='doing';P.i=j;P.it0=now()-(x.pre||0)*1000;x.pre=0;R();setTimeout(cur,60)}
 function nxt(){const n=P.items.findIndex((x,i)=>i>P.i&&x.st=='wait');if(n>=0)return resume(n);const sk=P.items.filter(x=>x.st=='skip').length;
  modal(`<h2>お疲れさまでした</h2><p>${sk?`スキップ中の項目が${sk}件あります。戻って実施することもできます。`:'全メニューが終わりました。'}</p><button class="btn p big" data-act=fin1>記録して終了</button><button class=btn data-act=fin0>記録せず終了</button><button class=btn data-act=close>閉じる</button>`);R()}
-async function fin(save){liveStop();if(P.adj)adjEnd();if(save){const now=Date.now();P.items.forEach(x=>{if(x.st=='doing'){x.act=(now-P.it0)/1000;x.st='done'}});
+async function fin(save){liveStop();if(P.adj)adjEnd();if(save){const n=now();P.items.forEach(x=>{if(x.st=='doing'){x.act=(n-P.it0)/1000;x.st='done'}});
  const items=P.items.filter(x=>x.st=='done'||x.st=='skip').map(x=>({n:x.n,s:x.s,plan:x.min*60,act:Math.round(x.act),st:x.st,memo:x.memo,pm:x.pm}));
- try{await addDoc(collection(db,'rooms',S.rc,'logs'),{title:P.p.title,sub:P.p.sub||'',start:P.p.start||'',end:P.p.end||'',pmemo:P.p.memo||'',date:today(),at:now,planId:P.p.id,items,adj:P.adjLog||[]});toast('記録を保存しました')}catch(x){return toast('保存に失敗しました')}}
+ try{await addDoc(collection(db,'rooms',S.rc,'logs'),{title:P.p.title,sub:P.p.sub||'',start:P.p.start||'',end:P.p.end||'',pmemo:P.p.memo||'',date:today(),at:n,planId:P.p.id,items,adj:P.adjLog||[]});toast('記録を保存しました')}catch(x){return toast('保存に失敗しました')}}
  P=null;S.view='home';closeM();R()}
 
 V.ana=()=>{const A=S.ana;let h=`<main><div class=seg><button data-act=amode data-m=m class="${A.mode=='m'?'on':''}">メニュー別</button><button data-act=amode data-m=d class="${A.mode=='d'?'on':''}">日別（フロー記録）</button></div>`;
@@ -249,7 +261,7 @@ ${S.open==x.id?`<div style="margin-top:8px"><input data-mi=${i} data-f=n value="
 <label>「定刻」とみなす範囲（秒）。この範囲内なら緑、遅れるとオレンジ</label><input id=tol type=number inputmode=numeric value="${tolr()}">
 <label>文字の大きさ（この端末のみ）</label><select id=fs>${[['0.9','小'],['1','標準'],['1.15','大'],['1.3','特大']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('fs')||'1')==v?'selected':''}>${l}</option>`).join('')}</select>
 <label>元に戻す・やり直すときのタイマー（この端末のみ）</label><select id=um>${[['rewind','時間も押す前に戻す'],['keep','進んだ時間を含める']].map(([v,l])=>`<option value=${v} ${(localStorage.getItem('um')||'rewind')==v?'selected':''}>${l}</option>`).join('')}</select>
-<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.16</p></main>`};
+<label>ルーム名</label><input id=rn value="${e(r.name||'')}"><label>ルームコード（共有用）</label><div style="font-size:1.7rem;font-weight:700;letter-spacing:.15em">${e(S.rc)}</div></div><p class=sub style="text-align:center">Baton Manager v1.17</p></main>`};
 
 V.me=()=>`<main><div class=card><div class=row><div class=av style="width:72px;height:72px;display:grid;place-items:center;font-size:1.8rem">${S.me.photo?`<img src="${S.me.photo}" alt="">`:e((S.me.name||'?')[0])}</div>
 <div style="flex:1"><h2>${e(S.me.name)}</h2><div class=sub>${e(S.me.email)}</div></div></div><label>アイコンを変更</label><input id=pf type=file accept="image/*"></div>
@@ -300,9 +312,9 @@ function R(){const a=$('#app');document.body.classList.remove('sb');
 document.body.insertAdjacentHTML('beforeend','<div id=mg></div>');
 let M=null;const mdoc=()=>doc(db,'live',M.id);
 async function liveStart(){const id=uid()+uid();M={id,on:true,open:false,msgs:[],shown:new Set()};
- try{await setDoc(doc(db,'live',id),{title:P.p.title,sub:P.p.sub||'',host:S.me.name,photo:S.me.photo||'',hostUid:S.user.uid,start:P.p.start||'',end:P.p.end||'',online:true,at:Date.now()})}catch(x){M=null;return toast('Messengerを開始できませんでした')}
+ try{await setDoc(doc(db,'live',id),{title:P.p.title,sub:P.p.sub||'',host:S.me.name,photo:S.me.photo||'',hostUid:S.user.uid,start:P.p.start||'',end:P.p.end||'',online:true,at:now()})}catch(x){M=null;return toast('Messengerを開始できませんでした')}
  M.unsub=onSnapshot(collection(db,'live',id,'msgs'),s=>{if(!M)return;M.msgs=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at-b.at);MG()});
- M.hb=setInterval(()=>{if(M&&M.on)updateDoc(mdoc(),{at:Date.now()}).catch(()=>{})},30000);MG()}
+ M.hb=setInterval(()=>{if(M&&M.on)updateDoc(mdoc(),{at:now()}).catch(()=>{})},30000);MG()}
 function liveStop(){if(!M)return;clearInterval(M.hb);M.unsub&&M.unsub();updateDoc(mdoc(),{online:false}).catch(()=>{});M=null;MG()}
 const mgs=(t,st)=>updateDoc(doc(db,'live',M.id,'msgs',t.dataset.id),{st});
 const markRead=ids=>ids.forEach(id=>{const m=M.msgs.find(x=>x.id==id);if(m&&m.st=='sent')updateDoc(doc(db,'live',M.id,'msgs',id),{st:'read'}).catch(()=>{})});
@@ -339,7 +351,7 @@ const A={
  tmsg:()=>{S.d.msg=!S.d.msg;R()},
  mgo:()=>{M.open=true;M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},mgc:()=>{M.open=false;MG()},
  mgnew:()=>{M.msgs.forEach(m=>M.shown.add(m.id));markRead([...M.shown]);MG()},
- async mgon(){M.on=!M.on;MG();await updateDoc(mdoc(),{online:M.on,at:Date.now()})},
+ async mgon(){M.on=!M.on;MG();await updateDoc(mdoc(),{online:M.on,at:now()})},
  mgd:t=>mgs(t,'done'),mgx:t=>mgs(t,'ng'),mgu:t=>mgs(t,'read'),
  async del(t){if(confirm('この練習を削除しますか？'))await deleteDoc(doc(db,'rooms',S.rc,'plans',t.dataset.id))},
  rm:t=>{S.d.flow.splice(t.dataset.i,1);R()},
@@ -360,7 +372,7 @@ const A={
   else{push();const at=k.at??(P.t0&&P.i>=0?P.i+1:P.items.length);P.items.splice(at,0,...its.map(m=>({id:uid(),n:m.n,s:m.s||'',min:h(m)??5,memo:'',st:'wait',act:0,cum:0,pm:''})))}
   S.pk=null;R()},
  bk:t=>{push();leaveCur();resume(+t.dataset.k)},
- adj:()=>{const n=Date.now(),sl=slots(),base=(+P.p.adjMin||0)*60,delay=Math.round((n-sl[P.i].e)/1000),cap=base-P.adjUsed-delay;
+ adj:()=>{const n=now(),sl=slots(),base=(+P.p.adjMin||0)*60,delay=Math.round((n-sl[P.i].e)/1000),cap=base-P.adjUsed-delay;
   if(cap<=0)return toast('時間調整に使える時間がありません');
   push();P.adj={t0:n,cap,k:P.i,info:`設定${fm(base)} − 使用済${fm(P.adjUsed)} ${delay<=0?'＋ 巻き':'− 遅れ'}${fm(Math.abs(delay))} ＝ ${fm(cap)}`};R()},
  adjend:()=>{push();adjEnd();R()},tadj:()=>{S.d.adj=!S.d.adj;if(S.d.adj&&S.d.adjMin==null)S.d.adjMin=5;R()},
@@ -374,13 +386,13 @@ const A={
  pedl:t=>{push();const k=+t.dataset.k;P.items.splice(k,1);if(k<P.i)P.i--;closeM();R()},
  gocur:()=>cur(),mex:t=>{S.open=S.open==t.dataset.id?'':t.dataset.id;R()},
  ap:t=>{const f=S.d.flow[t.dataset.i];f.min=Math.round(avg(f.n));R()},
- async save(){const d=S.d;if(!d.title.trim())d.title=today();const{id,...r}=d;r.at=r.at||Date.now();
+ async save(){const d=S.d;if(!d.title.trim())d.title=today();const{id,...r}=d;r.at=r.at||now();
   try{await setDoc(id?doc(db,'rooms',S.rc,'plans',id):doc(collection(db,'rooms',S.rc,'plans')),r);toast('保存しました');S.view='home';S.d=null;R()}catch(x){toast('保存に失敗しました')}},
  open:t=>{const p=S.plans.find(x=>x.id==t.dataset.id);P={p,items:p.flow.map(f=>({id:uid(),n:f.n||'',s:f.s||'',min:f.t=='n'?0:+f.min||0,memo:f.memo||'',st:f.t=='n'?'note':'wait',act:0,cum:0,pm:''})),i:-1,t0:0,it0:0,adj:null,adjUsed:0,adjLog:[],und:[],red:[]};S.view='prac';R()},
- start:()=>{const k=P.items.findIndex(x=>x.st=='wait');if(k<0)return;P.t0=P.it0=Date.now();P.i=k;P.items[k].st='doing';if(P.p.msg)liveStart();R();setTimeout(cur,60)},
+ start:()=>{const k=P.items.findIndex(x=>x.st=='wait');if(k<0)return;P.t0=P.it0=now();P.i=k;P.items[k].st='doing';if(P.p.msg)liveStart();R();setTimeout(cur,60)},
  undo:()=>undo(),redo:()=>redo(),
- cmp:()=>{push();if(P.adj)adjEnd();const now=Date.now(),sl=slots(),it=P.items[P.i];it.act=(now-P.it0)/1000;it.st='done';it.cum=Math.round((now-sl[P.i].e)/1000);nxt()},
- cmpOnly:()=>{push();if(P.adj)adjEnd();const now=Date.now(),sl=slots(),it=P.items[P.i];it.act=(now-P.it0)/1000;it.st='done';it.cum=Math.round((now-sl[P.i].e)/1000);P.i=-1;R()},
+ cmp:()=>{push();if(P.adj)adjEnd();const n=now(),sl=slots(),it=P.items[P.i];it.act=(n-P.it0)/1000;it.st='done';it.cum=Math.round((n-sl[P.i].e)/1000);nxt()},
+ cmpOnly:()=>{push();if(P.adj)adjEnd();const n=now(),sl=slots(),it=P.items[P.i];it.act=(n-P.it0)/1000;it.st='done';it.cum=Math.round((n-sl[P.i].e)/1000);P.i=-1;R()},
  skp:()=>{push();leaveCur();nxt()},
  jmp:t=>{push();const j=+t.dataset.k;leaveCur();const[x]=P.items.splice(j,1);P.items.splice(P.i+1,0,x);resume(P.i+1)},
  leave:()=>{if(!P.t0){P=null;S.view='home';return R()}modal(`<h2>練習を終了しますか？</h2><button class="btn p big" data-act=fin1>記録して終了</button><button class="btn d" data-act=fin0>記録せず終了</button><button class=btn data-act=close>続ける</button>`)},
